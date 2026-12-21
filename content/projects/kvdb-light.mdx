@@ -1,0 +1,21 @@
+---
+title: "kvdb-light"
+summary: "A small key-value database with a write-ahead log, transactions and crash recovery."
+tech: ["Java", "Quarkus", "JUnit"]
+repo: "https://github.com/nominori-dev/kvdb-light"
+visual: "layers"
+featured: true
+publishedAt: "2026-12-12"
+---
+
+## Overview
+
+kvdb-light is a key-value database I built to learn how storage engines work. It keeps data in memory and can persist it to disk.
+
+## Approach
+
+Every write goes to an append-only log with a CRC32 checksum before memory changes. A checkpoint writes a snapshot and starts a fresh log. After a crash, the database replays the log and drops an incomplete tail.
+
+## Technical details
+
+The engine has no framework dependencies. A Quarkus application adds an interactive console and a WebSocket API on top of one shared command layer. Transactions are serialized by a single lock, and a commit is written as one atomic log frame.

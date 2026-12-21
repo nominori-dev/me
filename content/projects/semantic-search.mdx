@@ -1,26 +1,22 @@
 ---
 title: "Semantic Search"
-summary: "A search experiment exploring how meaning and similarity can shape the way information is found."
-tech: ["Python", "NumPy", "Search"]
-private: true
+summary: "A local tool that converts PDFs to Markdown and searches them section by section."
+tech: ["Python", "NumPy", "BM25F"]
+repo: "https://github.com/nominori-dev/semantic-search"
 status: "Work in progress"
 visual: "signal"
 featured: true
-publishedAt: "2026-05-02"
+publishedAt: "2026-12-11"
 ---
 
-## The idea
+## Overview
 
-Search does not always start with the exact right words. This experiment explores the idea of finding information through similarity and meaning.
+Semantic Search converts PDF documents to Markdown, splits them into sections and ranks the sections against a query. It started as an experiment with bag-of-words vectors and cosine similarity.
 
-## The approach
+## Approach
 
-The repository contains a Python project, a corpus, tests and numerical tooling. It is a starting point for exploring search methods and how they might be evaluated.
+Ranking uses BM25F, which gives headings, code and body text different weights. Pages that the parser cannot read cleanly can be repaired by a small local language model.
 
-## In progress
+## Technical details
 
-This is an early experiment. The repository does not document a finished product, deployed service or measured search performance.
-
-## Access
-
-The repository is private for now.
+The tool has a command line and an interactive terminal interface. The repository includes tests and benchmarks for conversion speed and search latency.

@@ -1,26 +1,22 @@
 ---
-title: "Helpdesk system"
-summary: "A service desk exploring ticket workflows, support operations and backend architecture."
-tech: ["Java", "Spring Boot", "PostgreSQL"]
-private: true
-status: "Work in progress"
+title: "Helpdesk"
+summary: "A platform that collects bug reports from apps and turns them into GitHub and GitLab issues."
+tech: ["Kotlin", "Spring Boot", "MySQL", "React"]
+repo: "https://github.com/nominori-dev/helpdesk"
+url: "https://nominori-dev.github.io/helpdesk/"
 visual: "signal"
 featured: true
-publishedAt: "2026-04-21"
+publishedAt: "2026-12-13"
 ---
 
 ## Overview
 
-A work-in-progress service desk exploring how support teams can organize requests, ownership and day-to-day operations in one place.
+Helpdesk collects bug reports from applications, routes them to projects and runs a pipeline for each project: a GitHub issue, a GitLab issue or a custom HTTP request, with an anonymised Markdown summary.
 
 ## Approach
 
-The documented roadmap covers ticket handling, user roles, assignments and notifications, alongside longer-term ideas such as service levels and a knowledge base. These are planned features, not claims of completed functionality.
+The Kotlin and Spring Boot backend exposes a public report API and a separate internal API for the React admin interface. Pipeline runs are stored, so they survive restarts and retry after temporary failures.
 
 ## Technical details
 
-The documented stack includes PostgreSQL, Spring Data JPA, Liquibase, Docker and Testcontainers. The repository also describes a separate showcase environment with a Next.js frontend.
-
-## Access
-
-The repository is currently private and the project is described as educational.
+Issue status syncs both ways with GitHub and GitLab. AI agents can read and create reports over MCP, with OAuth 2.1 and per-project permissions. The project ships with GitHub Actions CI, a Docker Compose setup, a documentation site and architecture decision records.
