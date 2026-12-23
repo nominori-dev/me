@@ -1,22 +1,34 @@
 ---
 title: "Helpdesk"
-summary: "A platform that collects bug reports from apps and turns them into GitHub and GitLab issues."
+summary: "Apps send bug reports to one API. Helpdesk strips personal data and files them as GitHub or GitLab issues."
 tech: ["Kotlin", "Spring Boot", "MySQL", "React"]
 repo: "https://github.com/nominori-dev/helpdesk"
 url: "https://nominori-dev.github.io/helpdesk/"
-visual: "signal"
+docs:
+  - { title: "Introduction", url: "https://nominori-dev.github.io/helpdesk/guide/" }
+  - { title: "Sending reports", url: "https://nominori-dev.github.io/helpdesk/guide/sending-reports" }
+  - { title: "Issue status sync", url: "https://nominori-dev.github.io/helpdesk/guide/issue-sync" }
+  - { title: "Live telemetry", url: "https://nominori-dev.github.io/helpdesk/guide/telemetry" }
+  - { title: "AI agents (MCP)", url: "https://nominori-dev.github.io/helpdesk/guide/ai-agents" }
+  - { title: "Deployment", url: "https://nominori-dev.github.io/helpdesk/guide/deployment" }
+  - { title: "Public API", url: "https://nominori-dev.github.io/helpdesk/reference/api" }
+  - { title: "Architecture decisions", url: "https://nominori-dev.github.io/helpdesk/adr/" }
 featured: true
 publishedAt: "2026-12-13"
 ---
 
-## Overview
+## Intake
 
-Helpdesk collects bug reports from applications, routes them to projects and runs a pipeline for each project: a GitHub issue, a GitLab issue or a custom HTTP request, with an anonymised Markdown summary.
+An app posts a report with its project's API key and gets `202 Accepted` back. The public report API and the internal API for the admin interface are separate, and the internal one has its own port.
 
-## Approach
+## Pipeline
 
-The Kotlin and Spring Boot backend exposes a public report API and a separate internal API for the React admin interface. Pipeline runs are stored, so they survive restarts and retry after temporary failures.
+Each project has its own steps: open a GitHub issue, open a GitLab issue, or call any HTTP endpoint. Runs are stored in MySQL, so they survive a restart and retry after temporary failures.
 
-## Technical details
+## Triage
 
-Issue status syncs both ways with GitHub and GitLab. AI agents can read and create reports over MCP, with OAuth 2.1 and per-project permissions. The project ships with GitHub Actions CI, a Docker Compose setup, a documentation site and architecture decision records.
+Reports move across a board in the React admin interface. Issue status syncs both ways with GitHub and GitLab.
+
+## Agents
+
+Helpdesk is also an MCP server. An AI agent can search reports and move them on the board, limited to the scopes and projects its user allows.

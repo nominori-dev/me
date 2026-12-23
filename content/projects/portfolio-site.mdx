@@ -1,21 +1,16 @@
 ---
 title: "Portfolio site"
-summary: "A personal portfolio built around a lightweight, maintainable publishing workflow."
-tech: ["Next.js", "TypeScript", "MDX"]
+summary: "The site you are on. Every case is a text file, checked when the site is built."
+tech: ["Next.js", "TypeScript", "MDX", "Three.js"]
 repo: "https://github.com/nominori-dev/me"
-visual: "orbit"
 featured: false
 publishedAt: "2026-04-20"
 ---
 
-## Overview
+## Text files, no CMS
 
-This portfolio brings together selected work, a concise introduction and project case studies in a single Next.js application.
+Each case is an MDX file in the repository. Zod checks its details, so a mistake stops the build instead of reaching the site.
 
-## Approach
+## Documentation at the source
 
-Project content lives in local MDX files and is validated with Zod. This keeps publishing straightforward without adding a database or a separate content management system.
-
-## Stack
-
-Next.js, React, TypeScript, MDX and Three.js.
+READMEs on these pages come from GitHub and refresh every hour. I edit them once, in the project they belong to.

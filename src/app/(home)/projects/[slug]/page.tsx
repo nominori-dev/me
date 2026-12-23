@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CaseVisual } from "../components/case-visual";
+import { HeroDemo } from "../cases/hero-demo";
+import { DocTabs } from "../components/doc-tabs";
 import { Mdx } from "../components/mdx";
+import { RepoMarkdown } from "../components/repo-markdown";
 import { getAllProjects, getProjectBySlug } from "../lib/projects";
+import { getRepoDocs } from "../lib/repo-docs";
 
 type Params = { slug: string };
 
@@ -46,16 +49,35 @@ export default async function ProjectPage({
     const project = await getProjectBySlug(slug);
     if (!project) notFound();
 
-    const headings = [...project.content.matchAll(/^## (.+)$/gm)].map((match) => ({ title: match[1], id: match[1].toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, "-") }));
+    const sections = project.content.split(/^(?=## )/m).filter((part) => part.trim());
+    const docs = await getRepoDocs(project);
+    const links = project.docs.filter((doc) => "url" in doc);
+    const { repo } = project;
     return (
-        <main id="main-content" className="content-column mx-auto page-content case-page">
-            <Link href="/projects" className="case-back">← All projects</Link>
+        <main id="main-content" className="case-page" data-case={project.slug}>
             <article>
-                <header className="case-hero">
-                    <div><p className="case-kicker">CASE STUDY / {project.status && `${project.status.toUpperCase()} / `}{project.private ? "PRIVATE ACCESS" : "PUBLIC REPOSITORY"}</p><h1 className="page-title">{project.title}</h1><p className="case-intro">{project.summary}</p><div className="case-meta">{project.tech.map((t) => <span key={t}>{t}</span>)}</div>{project.repo && <a className="case-repo" href={project.repo} target="_blank" rel="noopener noreferrer">View repository ↗</a>}</div>
-                    <div className="case-hero-art"><CaseVisual variant={project.visual} project={project.slug} /></div>
-                </header>
-                <div className="case-layout"><nav aria-label="On this page" className="case-nav"><span>IN THIS CASE</span>{headings.map((heading, i) => <a key={heading.id} href={`#${heading.id}`}><span>{String(i + 1).padStart(2, "0")} &nbsp; {heading.title}</span><span>↗</span></a>)}</nav><div className="case-article mdx-content"><Mdx source={project.content} /></div></div>
+                <header className="case-hero"><div className="case-hero-inner">
+                    <div className="case-head">
+                        <Link href="/projects" className="case-back">← All projects</Link>
+                        <h1>{project.title}</h1>
+                        <p className="case-intro">{project.summary}</p>
+                        <div className="case-links">
+                            {repo && <a href={repo} target="_blank" rel="noopener noreferrer">Repository ↗</a>}
+                            {project.url && <a href={project.url} target="_blank" rel="noopener noreferrer">Documentation ↗</a>}
+                            {docs.length > 0 && <a href="#docs">Read the README ↓</a>}
+                            {project.private && <span>Private repository</span>}
+                            {project.status && <span>{project.status}</span>}
+                        </div>
+                        <p className="case-tech">{project.tech.join(", ")}</p>
+                    </div>
+                    <div className="case-demo"><HeroDemo project={project} /></div>
+                </div></header>
+                <div className="case-sections">{sections.map((section) => <section key={section.slice(0, 60)} className="mdx-content"><Mdx source={section} /></section>)}</div>
+                {(docs.length > 0 || links.length > 0) && <section id="docs" className="case-docs" aria-labelledby="docs-title">
+                    <h2 id="docs-title">Documentation</h2>
+                    {links.length > 0 && <ul className="case-doc-links">{links.map(({ title, url }) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{title}<span aria-hidden="true">↗</span></a></li>)}</ul>}
+                    {repo && docs.length > 0 && <DocTabs tabs={docs.map((doc) => ({ id: doc.id, title: doc.title, path: doc.path, url: doc.url, content: <RepoMarkdown doc={doc} repo={repo} shown={docs.map(({ path }) => path)} /> }))} />}
+                </section>}
             </article>
         </main>
     );

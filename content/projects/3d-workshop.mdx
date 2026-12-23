@@ -1,25 +1,24 @@
 ---
 title: "3D Assets Workshop"
-summary: "A REST API for an online shop managing and selling 3D assets."
-tech: ["Java", "Spring Boot", "PostgreSQL", "RabbitMQ"]
+summary: "The backend of an online shop for 3D models: cart, payment, invoice, download link."
+tech: ["Java", "Spring Boot", "PostgreSQL", "RabbitMQ", "Keycloak"]
 repo: "https://github.com/nominori-dev/3d-workshop-backend"
-visual: "grid"
+docs:
+  - { title: "Security model", path: "docs/Security.md" }
+  - { title: "Project reference (PDF)", url: "https://github.com/nominori-dev/3d-workshop-backend/blob/master/docs/project_reference.pdf" }
+status: "Archived"
 featured: false
 publishedAt: "2026-04-23"
 ---
 
-## Overview
+## Parts
 
-3D Assets Workshop is a backend for an online shop built around 3D assets. Its REST API provides the application layer for managing and selling those assets.
+Products and orders live in separate packages, each with its own API, application and domain code. Creating an order publishes an event, and RabbitMQ is set up for messaging.
 
-## Approach
+## Identity
 
-The service combines a Spring Boot API with PostgreSQL, authentication through an OAuth2 resource server and Keycloak, and RabbitMQ messaging. Liquibase handles database migrations.
+Keycloak handles sign-in. The application keeps only a user's ID and email, so personal details stay with the identity provider.
 
-## Technical details
+## Storage
 
-The repository includes Docker-based development services and API documentation with SpringDoc. It is an archived project, preserved here as an example of backend architecture and integration work.
-
-## Access
-
-The source repository is public and archived.
+PostgreSQL, with Liquibase migrations. The repository is archived, but Docker Compose files for local development are still there.

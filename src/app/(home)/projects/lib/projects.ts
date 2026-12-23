@@ -10,6 +10,8 @@ const PROJECTS_DIR = path.join(process.cwd(), "content", "projects");
 export type Project = ProjectFrontmatter & {
     slug: string;
     content: string;
+    /** The whole file, details included. */
+    raw: string;
 };
 
 let cache: Promise<Project[]> | undefined;
@@ -29,7 +31,7 @@ const loadAll = async (): Promise<Project[]> => {
                     `Invalid frontmatter in content/projects/${file.name}: ${parsed.error.message}`,
                 );
             }
-            return { ...parsed.data, slug, content } satisfies Project;
+            return { ...parsed.data, slug, content, raw } satisfies Project;
         }),
     );
 
