@@ -1,25 +1,20 @@
 ---
 title: "Limo Rent"
-summary: "A limousine rental website with a content management layer and a Java backend."
-tech: ["Next.js", "Spring Boot", "Java"]
+summary: "A limousine rental website, with a dashboard for the people who run it."
+tech: ["Next.js", "Spring Boot", "Java", "MDX"]
 repo: "https://github.com/nominori-dev/limo-rent"
-visual: "orbit"
 featured: false
 publishedAt: "2026-04-24"
 ---
 
-## Overview
+## Front seat
 
-Limo Rent combines a rental website with content management features. The project brings a Next.js frontend and a Spring Boot backend together in one application.
+Visitors get pages for the fleet, services, a blog and a contact form. The interface uses Next.js, Tailwind CSS and Framer Motion.
 
-## Approach
+## Back seat
 
-The frontend uses React components, animated transitions and validated forms. MDX supports content authoring, while the backend provides the Java service layer and API documentation.
+Staff sign in to a dashboard to manage the fleet, services, customers and blog posts. Posts are written in MDX.
 
-## Technical details
+## Under the hood
 
-The repository documents Next.js, Tailwind CSS, Framer Motion, Spring Boot, MapStruct and SpringDoc. H2 is used for the development database.
-
-## Access
-
-The source repository is public. The project README describes the implementation; deployment and business results are not documented there.
+A Spring Boot API with validation, MapStruct mapping and generated API documentation. Development runs on an in-memory H2 database.

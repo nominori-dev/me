@@ -1,21 +1,29 @@
 ---
 title: "kvdb-light"
-summary: "A small key-value database with a write-ahead log, transactions and crash recovery."
-tech: ["Java", "Quarkus", "JUnit"]
+summary: "A small key-value database I wrote to learn how storage engines survive a crash."
+tech: ["Java", "Quarkus", "Rust", "JUnit"]
 repo: "https://github.com/nominori-dev/kvdb-light"
-visual: "layers"
+docs:
+  - { title: "WebSocket API", path: "docs/websocket.md" }
+  - { title: "Rust engine", path: "kvdb-native/README.md" }
+  - { title: "ADR: write-ahead log", path: "docs/adr/0005-wal-persistence.md" }
+  - { title: "ADR: transactions", path: "docs/adr/0006-transactions.md" }
 featured: true
 publishedAt: "2026-12-12"
 ---
 
-## Overview
+## Write the log first
 
-kvdb-light is a key-value database I built to learn how storage engines work. It keeps data in memory and can persist it to disk.
+With persistence on and full sync, every write is appended to a log and synced to disk before memory changes. Each frame carries a CRC32 checksum.
 
-## Approach
+## Commit in one frame
 
-Every write goes to an append-only log with a CRC32 checksum before memory changes. A checkpoint writes a snapshot and starts a fresh log. After a crash, the database replays the log and drops an incomplete tail.
+A transaction is written as a single log frame, so after a crash it is either fully there or not there at all. One lock runs transactions one at a time. There is no MVCC.
 
-## Technical details
+## Recover by replaying
 
-The engine has no framework dependencies. A Quarkus application adds an interactive console and a WebSocket API on top of one shared command layer. Transactions are serialized by a single lock, and a commit is written as one atomic log frame.
+On startup the database loads the last snapshot and replays the log. If the final frame is incomplete, it is cut off.
+
+## Two engines, one format
+
+The storage engine exists in Java and, optionally, in Rust through JNI. Both use the same files. Rust made a one-write transaction 873 times faster, mostly by keeping an undo log instead of copying the map. Direct reads got slower, because each one has to cross JNI.

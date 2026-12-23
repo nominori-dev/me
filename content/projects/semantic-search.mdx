@@ -1,22 +1,23 @@
 ---
 title: "Semantic Search"
-summary: "A local tool that converts PDFs to Markdown and searches them section by section."
-tech: ["Python", "NumPy", "BM25F"]
+summary: "Turns PDFs into Markdown, then ranks their sections against a query."
+tech: ["Python", "NumPy", "BM25F", "Textual"]
 repo: "https://github.com/nominori-dev/semantic-search"
+docs:
+  - { title: "Benchmarks", path: "benchmarks/v1/README.md" }
 status: "Work in progress"
-visual: "signal"
 featured: true
 publishedAt: "2026-12-11"
 ---
 
-## Overview
+## From PDF to sections
 
-Semantic Search converts PDF documents to Markdown, splits them into sections and ranks the sections against a query. It started as an experiment with bag-of-words vectors and cosine similarity.
+Pages are converted with a deterministic parser. Pages it cannot read cleanly, such as broken equations or mixed-up columns, can go to a small language model one at a time. The Markdown is then split at its headings.
 
-## Approach
+## Why headings count more
 
-Ranking uses BM25F, which gives headings, code and body text different weights. Pages that the parser cannot read cleanly can be repaired by a small local language model.
+The project began with bag-of-words vectors and cosine similarity. It now uses BM25F, which scores headings, code and body text separately. A match in a heading weighs three times as much as one in a paragraph.
 
-## Technical details
+## What the benchmark showed
 
-The tool has a command line and an interactive terminal interface. The repository includes tests and benchmarks for conversion speed and search latency.
+On 302 sections, the average query dropped from 14.41 ms to 0.54 ms. More workers did not always help: splitting Markdown was fastest on a single core.

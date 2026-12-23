@@ -10,7 +10,13 @@ export const projectFrontmatterSchema = z.object({
     featured: z.boolean().default(false),
     private: z.boolean().default(false),
     status: z.string().optional(),
-    visual: z.enum(["orbit", "layers", "grid", "signal"]).default("orbit"),
+    /** Pages of documentation. "path" is a Markdown file in the repo, shown on the case page; "url" is a link. */
+    docs: z
+        .array(z.union([
+            z.object({ title: z.string(), path: z.string() }).strict(),
+            z.object({ title: z.string(), url: z.url() }).strict(),
+        ]))
+        .default([]),
     publishedAt: z.coerce.date(),
 });
 

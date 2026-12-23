@@ -1,3 +1,4 @@
+import "@/app/(home)/projects/cases.css";
 import {Header} from "@/app/(home)/layout/header";
 import {Footer} from "@/app/(home)/layout/footer";
 
