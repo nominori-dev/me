@@ -16,6 +16,19 @@ import { prettyCodeOptions } from "./mdx";
 
 const isExternal = (url: string) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
 
+/** GitHub callouts such as "> [!NOTE]" get a bold label in place of the marker. */
+const rehypeAlerts = () => (tree: Root) => visit(tree, "element", (node: Element) => {
+    if (node.tagName !== "blockquote") return;
+    const paragraph = node.children.find((child) => child.type === "element");
+    const first = paragraph?.children[0];
+    if (first?.type !== "text") return;
+    const marker = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/.exec(first.value);
+    if (!marker) return;
+    first.value = first.value.slice(marker[0].length);
+    const label = marker[1][0] + marker[1].slice(1).toLowerCase();
+    paragraph!.children.unshift({ type: "element", tagName: "strong", properties: { className: ["doc-alert"] }, children: [{ type: "text", value: label }] });
+});
+
 /** Point relative links and images at GitHub, the way GitHub itself resolves them. */
 const rehypeRepoLinks = ({ doc, repo, shown }: { doc: RepoDoc; repo: string; shown: string[] }) => (tree: Root) => {
     const resolve = (url: string) => {
@@ -50,6 +63,7 @@ export const RepoMarkdown = async ({ doc, repo, shown }: { doc: RepoDoc; repo: s
         .use(remarkRehype, { allowDangerousHtml: true })
         .use(rehypeRaw)
         .use(rehypeSanitize)
+        .use(rehypeAlerts)
         .use(rehypeSlug, { prefix: `${doc.id}-` })
         .use(rehypeRepoLinks, { doc, repo, shown })
         .use(rehypePrettyCode, prettyCodeOptions);
