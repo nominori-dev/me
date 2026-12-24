@@ -1,0 +1,25 @@
+---
+title: "BootForge"
+summary: "A Mac app that writes a Windows installation ISO to a USB drive, and takes care not to erase the wrong disk."
+tech: ["Swift", "SwiftUI", "DiskArbitration", "wimlib"]
+repo: "https://github.com/nominori-dev/BootForge"
+status: "No release yet"
+featured: true
+publishedAt: "2026-12-24"
+---
+
+## Which drives it lists
+
+Only whole, external, writable USB drives and SD cards between 4 GB and 2 TB. The startup disk, internal disks and Thunderbolt SSDs never appear, so they cannot be picked by mistake.
+
+## Checks before the erase
+
+BootForge first makes sure the ISO is Windows installation media and fits on the drive. Then it reads the drive again. If you swapped it for another one after confirming, even the same model, the write stops.
+
+## The file that does not fit
+
+The drive is formatted as FAT32, which cannot hold a file of 4 GB or more. If `install.wim` is that large, wimlib splits it into parts that Windows Setup can read. Every other file is copied unchanged.
+
+## Stopping and what is left
+
+If you stop halfway, the ISO is still unmounted properly. The app is not signed or notarized yet, and I have not tested a full write and install on real hardware.
